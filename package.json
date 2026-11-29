@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "source": "src/index.html",
   "scripts": {
-    "dev": "parcel serve --port 80 --no-cache",
+    "dev": "parcel serve --no-cache",
     "build": "parcel build"
   },
   "dependencies": {

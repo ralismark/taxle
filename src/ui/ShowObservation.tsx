@@ -1,6 +1,8 @@
-import "./ShowObservation.css"
+import './ShowObservation.css'
 import * as INat from '../api'
 import { useMemo } from 'react'
+
+const redact = "█████"
 
 export function ShowObservation(props: { observation: INat.Observation }) {
   const obs = props.observation
@@ -8,7 +10,8 @@ export function ShowObservation(props: { observation: INat.Observation }) {
   const description = useMemo(() => {
     let txt = obs.description
     if (!txt) return null
-    // TODO obscure species names
+    if (obs.taxon?.preferred_common_name) txt = txt.replaceAll(new RegExp(obs.taxon?.preferred_common_name, "gi"), redact)
+    if (obs.taxon?.name) txt = txt.replaceAll(new RegExp(obs.taxon?.name, "gi"), redact)
     return txt
   }, [obs])
 
