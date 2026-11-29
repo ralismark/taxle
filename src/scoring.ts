@@ -64,8 +64,6 @@ export function evaluate(
     : 1
   out.score = Math.round(100 * Math.pow(t, 1.25) * (out.mismatched ? 0.5 : 1))
 
-  console.log(hRank, lRank, tRank, t)
-
   return out
 }
 
@@ -100,4 +98,21 @@ export function sessionSummary(gm: Gamemode, scoring: Scoring[]): string {
   return `${gm.rootTaxon.preferred_common_name ?? gm.rootTaxon.name} @ ${gm.place?.display_name ?? "worldwide"}
 ${scoring.map(s => scoringSummary(s)).join("\n")}
 ${window.location}`
+}
+
+export function scoringMonograph(s: Scoring): string {
+  const hRank = s.root.rank_level
+  const lRank = Math.max(10, s.correct.rank_level)
+  const tRank = s.matchingPrefix[s.matchingPrefix.length - 1]?.rank_level ?? hRank
+
+  const rankDiff = tRank - lRank
+  if (rankDiff <= 0) return "🟢"
+  if (tRank >= hRank) return "⭕"
+  if (rankDiff <= 10) return "🔵"
+  if (rankDiff <= 20) return "🟣"
+  if (rankDiff <= 30) return "🔴"
+  if (rankDiff <= 40) return "🟠"
+  if (rankDiff <= 50) return "🟡"
+  if (rankDiff <= 70) return "⚪"
+  return "⚫"
 }

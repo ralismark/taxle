@@ -3,7 +3,6 @@ import AsyncSelect from "react-select/async";
 export const MyAsyncSelect: AsyncSelect = (props) => {
   return <AsyncSelect
     closeMenuOnSelect={true}
-    blurInputOnSelect={true}
     maxMenuHeight={1/0}
     {...props}
     theme={(theme: any) => ((props.theme as any) ?? ((x: any) => x))({
@@ -22,7 +21,7 @@ export const MyAsyncSelect: AsyncSelect = (props) => {
 }
 
 export function assertUnreachable(v: never): never {
-  throw RangeError("Failed unreachable assert", v)
+  throw RangeError(`Failed unreachable assert: ${v}`)
 }
 
 export function* zip<T1, T2>(arr1: T1[], arr2: T2[]): Generator<[T1 | undefined, T2 | undefined]> {

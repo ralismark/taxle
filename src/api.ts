@@ -29,6 +29,8 @@ export class ApiError extends Error {
 }
 
 export class Api<Args, Out> {
+  readonly cache = new Map<string, Out>()
+
   constructor(
     readonly createUrl: (args: Args) => string,
     readonly mapper: (results: ApiResult<any>) => Out = x => x.results,
@@ -36,6 +38,8 @@ export class Api<Args, Out> {
 
   async fetch(args: Args, opts: { signal?: AbortSignal } = {}): Promise<Out> {
     const url = API_BASE + this.createUrl(args)
+    if (this.cache.has(url)) return this.cache.get(url)!
+
     const r = await fetch(url, {
       signal: opts.signal,
     })
@@ -48,7 +52,9 @@ export class Api<Args, Out> {
         url
       )
     } else {
-      return this.mapper(json)
+      const out = this.mapper(json)
+      this.cache.set(url, out)
+      return out
     }
   }
 
@@ -116,6 +122,7 @@ export type Photo = {
 export type Observation = {
   id: number,
   uuid: string,
+  user: User,
   description: string | null,
   observed_on_string: string | null,
   observed_time_zone: string | null,
@@ -133,6 +140,12 @@ export type Taxon = {
   preferred_common_name?: string,
   rank: string,
   rank_level: number,
+}
+
+export type User = {
+  name?: string,
+  login: string,
+  icon: string | null,
 }
 
 export type TaxonDetails = Taxon & {

@@ -29,18 +29,13 @@ main {
   cursor: pointer;
 }
 
-.Taxle__input {
+.TaxonSelect__input {
   display: block;
   width: 100%;
 }
 
-.Taxle__suggestions {
+.TaxonSelect__options {
   padding-left: 2em;
-
-  > p {
-    margin: 0.5em;;
-    font-style: italic;
-  }
 }
 
 .Taxle__answersheet {

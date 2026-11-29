@@ -5,8 +5,57 @@ import { Phase, PhaseLoading, PhasePlaying, PhaseReducer, PhaseResults } from '.
 import { ShowObservation } from './ShowObservation'
 import { TaxonLabel } from './TaxonLabel'
 import { assertUnreachable, MyAsyncSelect, zip } from '../misc'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { sessionSummary } from '../scoring'
+
+function TaxonSelect(props: {
+  rootTaxon: INat.Taxon,
+  default: INat.Taxon[],
+  submit: (taxon: INat.Taxon) => void,
+}) {
+  const [value, setValue] = useState("")
+
+  const [options, setOptions] = useState<INat.Taxon[] | undefined>(props.default)
+  useEffect(() => {
+    if (value === "") {
+      setOptions(props.default)
+    } else {
+      setOptions(undefined)
+      const aborter = new AbortController()
+      INat.taxa_autocomplete.fetch({ q: value }, { signal: aborter.signal })
+        .then(ts => {
+          setOptions(ts.filter(t => props.rootTaxon.id === INat.TAXON_LIFE.id || t.ancestor_ids.includes(props.rootTaxon.id)))
+        })
+        .catch(e => {
+          if (e instanceof DOMException && e.name === "AbortError") return
+          throw e
+        })
+      return () => aborter.abort()
+    }
+  }, [value, props.default])
+
+  return <>
+    <input
+      className="TaxonSelect__input"
+      value={value}
+      onChange={e => setValue(e.target.value)}
+      placeholder="What is this?"
+    />
+
+    <div className="TaxonSelect__options">
+      {!options ? "loading..." : options.map(t => (
+        <div
+          key={t.id}
+          className="Taxon"
+          role="button"
+          onClick={() => props.submit(t)}
+        >
+          <TaxonLabel taxon={t} />
+        </div>
+      ))}
+    </div>
+  </>
+}
 
 function TaxlePlaying(props: { phase: PhaseReducer<PhasePlaying> }) {
   const [phase, step] = props.phase
@@ -17,8 +66,6 @@ function TaxlePlaying(props: { phase: PhaseReducer<PhasePlaying> }) {
   if (!guessTaxon) return "loading..."
 
   return <>
-    <ShowObservation observation={phase.obs} />
-
     <div className="TaxlePlaying">
       {guessTaxon.ancestors?.filter(t => t.rank_level <= phase.gm.rootTaxon.rank_level).map(taxon =>
         <div
@@ -67,10 +114,18 @@ function TaxlePlaying(props: { phase: PhaseReducer<PhasePlaying> }) {
         getOptionValue={t => t?.id.toString() ?? ""}
         formatOptionLabel={t => t && <TaxonLabel taxon={t} />}
 
+        autoFocus={true}
         menuIsOpen={true}
         components={{
           IndicatorSeparator: () => null,
           DropdownIndicator: () => null,
+        }}
+        onKeyDown={e => {
+          if (e.key === "Enter" && (e.ctrlKey || e.shiftKey)) {
+            step.submit(guessTaxon)
+            e.preventDefault()
+            return false
+          }
         }}
         styles={{
           menu: (base: any) => ({
@@ -90,8 +145,6 @@ function TaxleResults(props: { phase: PhaseReducer<PhaseResults> }) {
   const score = phase.thisScore()
 
   return <>
-    <ShowObservation observation={phase.obs} />
-
     <div className="TaxleResults">
       <div className="Taxle__answersheet">
         {score.matchingPrefix.map(t => (
@@ -124,6 +177,7 @@ function TaxleResults(props: { phase: PhaseReducer<PhaseResults> }) {
       <button
         className="reset"
         onClick={step.reset}
+        autoFocus={true}
       >
         Play again
       </button>
@@ -154,9 +208,14 @@ export function Taxle(props: { gamemode: Gamemode }) {
 
   if (phase instanceof PhaseLoading) {
     return "loading..."
-  } else if (phase instanceof PhasePlaying) {
-    return <TaxlePlaying phase={[phase, phase.buildTransitions(setPhase)]} />
-  } else if (phase instanceof PhaseResults) {
-    return <TaxleResults phase={[phase, phase.buildTransitions(setPhase)]} />
-  } else assertUnreachable(phase)
+  }
+
+  return <>
+    {/* hoisted up to keep it the same between phases */}
+    <ShowObservation observation={phase.obs} />
+
+    {phase instanceof PhasePlaying ? <TaxlePlaying phase={[phase, phase.buildTransitions(setPhase)]} />
+    : phase instanceof PhaseResults ? <TaxleResults phase={[phase, phase.buildTransitions(setPhase)]} />
+    : assertUnreachable(phase)}
+  </>
 }
