@@ -1,8 +1,9 @@
-import './index.css';
-import { StrictMode, use, useEffect, useState } from 'react';
-import { createRoot } from 'react-dom/client';
-import { Gamemode, GamemodeContext, gamemodeFromQueryParams, GamemodeSelector, gamemodeToQueryParams } from './gamemode';
-import { Taxle } from './App';
+import './App.css'
+import { StrictMode, use, useEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { Gamemode, GamemodeContext, gamemodeFromQueryParams, gamemodeToQueryParams } from '../gamemode'
+import { GamemodeSelector } from './GamemodeSelector'
+import { Taxle } from './Game'
 
 const presetGamemode = gamemodeFromQueryParams()
 
@@ -35,9 +36,7 @@ function Body() {
     </>
   } else if (phase == "play") {
     return <>
-      <GamemodeContext.Provider value={gamemode}>
-        <Taxle />
-      </GamemodeContext.Provider>
+      <Taxle gamemode={gamemode} />
     </>
   }
 }

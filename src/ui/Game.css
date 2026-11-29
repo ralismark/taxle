@@ -14,31 +14,29 @@ main {
   }
 
   > .ShowObservation { grid-area: observation; }
-  > .taxonomy { grid-area: taxonomy; }
+  > .TaxlePlaying, > .TaxleResults { grid-area: taxonomy; }
 }
 
 
-.Taxle {
-  .Taxon {
-    display: block;
-    padding: 0.5em;
-    border: 1px solid var(--stroke);
-    background: color-mix(in srgb, var(--tertiary), var(--body-bg) 80%);
-    cursor: pointer;
-  }
+.Taxon {
+  display: block;
+  padding: 0.5em;
+  border: 1px solid var(--stroke);
+  background: color-mix(in srgb, var(--tertiary), var(--body-bg) 80%);
+  cursor: pointer;
+}
 
-  .Taxle__input {
-    display: block;
-    width: 100%;
-  }
+.Taxle__input {
+  display: block;
+  width: 100%;
+}
 
-  .Taxle__suggestions {
-    padding-left: 2em;
+.Taxle__suggestions {
+  padding-left: 2em;
 
-    > p {
-      margin: 0.5em;;
-      font-style: italic;
-    }
+  > p {
+    margin: 0.5em;;
+    font-style: italic;
   }
 }
 

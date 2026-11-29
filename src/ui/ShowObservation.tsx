@@ -1,8 +1,16 @@
-import * as INat from './api'
 import "./ShowObservation.css"
+import * as INat from '../api'
+import { useMemo } from 'react'
 
 export function ShowObservation(props: { observation: INat.Observation }) {
   const obs = props.observation
+
+  const description = useMemo(() => {
+    let txt = obs.description
+    if (!txt) return null
+    // TODO obscure species names
+    return txt
+  }, [obs])
 
   return <section className="ShowObservation">
     <div className="ShowObservation__carousel">
@@ -23,9 +31,9 @@ export function ShowObservation(props: { observation: INat.Observation }) {
     </div>
 
     <dl>
-      {obs.description && <>
+      {description && <>
         <dt>What</dt>
-        <dd>{obs.description}</dd>
+        <dd>{description}</dd>
       </>}
       {obs.place_guess && <>
         <dt>Where</dt>

@@ -1,5 +1,5 @@
 import './TaxonLabel.css'
-import * as INat from './api'
+import * as INat from '../api'
 
 export function TaxonLabel(props: {
   taxon: INat.Taxon,

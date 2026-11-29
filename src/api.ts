@@ -130,7 +130,7 @@ export type Taxon = {
   ancestor_ids: number[],
 
   name: string,
-  preferred_common_name: string,
+  preferred_common_name?: string,
   rank: string,
   rank_level: number,
 }

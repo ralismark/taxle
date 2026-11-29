@@ -20,3 +20,14 @@ export const MyAsyncSelect: AsyncSelect = (props) => {
     })}
   />
 }
+
+export function assertUnreachable(v: never): never {
+  throw RangeError("Failed unreachable assert", v)
+}
+
+export function* zip<T1, T2>(arr1: T1[], arr2: T2[]): Generator<[T1 | undefined, T2 | undefined]> {
+  const limit = Math.max(arr1.length, arr2. length)
+  for (let i = 0; i < limit; ++i) {
+    yield [arr1[i], arr2[i]]
+  }
+}
