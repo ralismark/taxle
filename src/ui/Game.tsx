@@ -104,7 +104,7 @@ function TaxlePlaying(props: { phase: PhaseReducer<PhasePlaying> }) {
       <button
         onClick={submit}
       >
-        Submit
+        Submit (shift-enter)
       </button>
 
       <MyAsyncSelect
