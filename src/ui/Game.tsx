@@ -27,9 +27,7 @@ function TaxlePlaying(props: { phase: PhaseReducer<PhasePlaying> }) {
           role="button"
           onClick={() => setGuessTaxonId(taxon.id!)}
         >
-          <TaxonLabel
-            taxon={taxon}
-          />
+          <TaxonLabel taxon={taxon} />
         </div>
       )}
       <div
@@ -62,8 +60,9 @@ function TaxlePlaying(props: { phase: PhaseReducer<PhasePlaying> }) {
         }}
 
         placeholder="What is this?"
-        noOptionsMessage={q => q ? "Type to search" : "No options"}
+        noOptionsMessage={q => q ? "No options" : "Type to search"}
         blurInputOnSelect={false}
+        menuShouldScrollIntoView={false}
 
         getOptionValue={t => t?.id.toString() ?? ""}
         formatOptionLabel={t => t && <TaxonLabel taxon={t} />}
