@@ -203,7 +203,7 @@ export const TAXON_LIFE: Taxon = {
     id: 48460,
     ancestor_ids: [],
     name: "Life",
-    preferred_common_name: "life",
+    preferred_common_name: "all life",
     rank: "stateofmatter",
     rank_level: 100,
 }

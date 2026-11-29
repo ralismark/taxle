@@ -1,6 +1,11 @@
 import * as INat from './api'
+import { Gamemode } from './gamemode'
 
 export type Scoring = {
+  root: INat.TaxonDetails
+  guess: INat.TaxonDetails
+  correct: INat.TaxonDetails
+
   // Taxons matching between guess and correct
   matchingPrefix: INat.Taxon[]
 
@@ -16,14 +21,6 @@ export type Scoring = {
   score: number,
 }
 
-export const EMPTY_SCORING: Scoring = {
-  matchingPrefix: [],
-  correctSuffix: [],
-  guessSuffix: [],
-  mismatched: false,
-  score: 0,
-}
-
 export function evaluate(
   root: INat.TaxonDetails,
   guess: INat.TaxonDetails,
@@ -33,6 +30,10 @@ export function evaluate(
   const correctHierarchy = [...(correct.ancestors ?? []), correct].filter(t => t.rank_level <= root.rank_level)
 
   const out: Scoring = {
+    root,
+    guess,
+    correct,
+
     matchingPrefix: [],
     correctSuffix: [],
     guessSuffix: [],
@@ -56,12 +57,47 @@ export function evaluate(
 
   // score calculation
   const hRank = root.rank_level
-  const lRank = Math.max(10, guess.rank_level)
+  const lRank = Math.max(10, correct.rank_level)
   const tRank = out.matchingPrefix[out.matchingPrefix.length - 1]?.rank_level ?? hRank
   const t = lRank < hRank
     ? Math.min(1, Math.max(0, (hRank - tRank) / (hRank - lRank)))
     : 1
   out.score = Math.round(100 * Math.pow(t, 1.25) * (out.mismatched ? 0.5 : 1))
 
+  console.log(hRank, lRank, tRank, t)
+
   return out
+}
+
+const theme = {
+  matching: "🟢",
+  intermediateGood: "🔹",
+  intermediateBad: "🔸",
+  more: "🔹",
+  mismatch: "🔸",
+}
+
+export function scoringSummary(s: Scoring): string {
+  let str = ""
+
+  for (const t of s.matchingPrefix) {
+    if (t.id === s.root.id) continue
+    if (t.rank_level % 10 === 0) {
+      str += theme.matching
+    }
+  }
+
+  for (const t of s.correctSuffix) {
+    if (t.rank_level % 10 === 0 || t.rank_level == s.correct.rank_level) {
+      str += s.mismatched ? theme.mismatch : theme.more
+    }
+  }
+
+  return str
+}
+
+export function sessionSummary(gm: Gamemode, scoring: Scoring[]): string {
+  return `${gm.rootTaxon.preferred_common_name ?? gm.rootTaxon.name} @ ${gm.place?.display_name ?? "worldwide"}
+${scoring.map(s => scoringSummary(s)).join("\n")}
+${window.location}`
 }

@@ -1,22 +1,31 @@
 import * as INat from './api'
 import { Gamemode } from "./gamemode"
 import { Scoring, evaluate } from "./scoring"
-import { assertUnreachable } from "./misc"
-import { useState, useEffect } from "react"
 
 export type Phase =
-  | null // loading
+  | PhaseLoading
   | PhasePlaying
   | PhaseResults
+
+export class PhaseLoading {
+  constructor(
+    readonly p: Promise<void>,
+  ) {}
+
+  buildTransitions(_setPhase: (p: Phase) => void) {
+    return {}
+  }
+}
 
 export class PhasePlaying {
   private constructor(
     readonly gm: Gamemode,
     readonly obs: INat.Observation,
     readonly correct: INat.TaxonDetails,
+    readonly scores: Scoring[],
   ) {}
 
-  static async create(gm: Gamemode): Promise<PhasePlaying> {
+  static async create(gm: Gamemode, scores: Scoring[] = []): Promise<PhasePlaying> {
     const q: INat.ObservationSearchParams = {
       quality_grade: ["research"],
       place_id: gm.place ? [gm.place.id] : undefined,
@@ -37,7 +46,8 @@ export class PhasePlaying {
     return new PhasePlaying(
       gm,
       search[0],
-      await INat.taxa_details.fetch(search[0].taxon!.id)
+      await INat.taxa_details.fetch(search[0].taxon!.id),
+      scores,
     )
   }
 
@@ -58,43 +68,32 @@ export class PhaseResults {
 
   readonly guess: INat.TaxonDetails
 
-  readonly scoring: Scoring
+  readonly scoring: Scoring[]
 
-  constructor(gs: PhasePlaying, guess: INat.TaxonDetails) {
-    this.gm = gs.gm
-    this.obs = gs.obs
-    this.correct = gs.correct
+  constructor(phase: PhasePlaying, guess: INat.TaxonDetails) {
+    this.gm = phase.gm
+    this.obs = phase.obs
+    this.correct = phase.correct
     this.guess = guess
-    this.scoring = evaluate(this.gm.rootTaxon, this.guess, this.correct)
+    this.scoring = [...phase.scores, evaluate(this.gm.rootTaxon, this.guess, this.correct)]
+  }
+
+  thisScore(): Scoring {
+    return this.scoring[this.scoring.length - 1]!
   }
 
   buildTransitions(setPhase: (p: Phase) => void) {
     return {
-      reset: async () => {
-        setPhase(null)
-        setPhase(await PhasePlaying.create(this.gm))
-      }
+      reset: () => {
+        const prom = PhasePlaying.create(this.gm, this.scoring).then(setPhase)
+        setPhase(new PhaseLoading(prom))
+      },
     }
   }
 }
 
 export type PhaseReducer<T = Phase>
-  = T extends PhasePlaying ? [T, ReturnType<PhasePlaying["buildTransitions"]>]
-  : T extends PhaseResults ? [T, ReturnType<PhaseResults["buildTransitions"]>]
-  : T extends null ? [null, {}]
+  = T extends PhaseLoading ? [T, ReturnType<T["buildTransitions"]>]
+  : T extends PhasePlaying ? [T, ReturnType<T["buildTransitions"]>]
+  : T extends PhaseResults ? [T, ReturnType<T["buildTransitions"]>]
   : never
-
-export function usePhaseReducer(gm: Gamemode): PhaseReducer<Phase> {
-  const [phase, setPhase] = useState<Phase>(null)
-  useEffect(() => {
-    PhasePlaying.create(gm).then(setPhase)
-  }, [])
-
-  if (phase === null) {
-    return [phase, {}]
-  } else if (phase instanceof PhasePlaying) {
-    return [phase, phase.buildTransitions(setPhase)]
-  } else if (phase instanceof PhaseResults) {
-    return [phase, phase.buildTransitions(setPhase)]
-  } else assertUnreachable(phase)
-}

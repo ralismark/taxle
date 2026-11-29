@@ -56,7 +56,9 @@ createRoot(document.body).render(
       </h1>
     </header>
 
-    <Body />
+    <main>
+      <Body />
+    </main>
 
     <footer>
       <p>
