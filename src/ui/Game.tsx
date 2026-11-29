@@ -5,7 +5,7 @@ import { Phase, PhaseLoading, PhasePlaying, PhaseReducer, PhaseResults } from '.
 import { ShowObservation } from './ShowObservation'
 import { TaxonLabel } from './TaxonLabel'
 import { assertUnreachable, MyAsyncSelect, zip } from '../misc'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { sessionSummary } from '../scoring'
 
 function TaxonSelect(props: {
@@ -61,9 +61,23 @@ function TaxlePlaying(props: { phase: PhaseReducer<PhasePlaying> }) {
   const [phase, step] = props.phase
 
   const [guessTaxonId, setGuessTaxonId] = useState(phase.gm.rootTaxon.id)
-  const guessTaxon = INat.taxa_details.use(guessTaxonId, [guessTaxonId])
+
+  // use guessTaxon for display, guessTaxonP for gameplay, to avoid misinput
+  const guessTaxonP = useMemo(() => INat.taxa_details.fetch(guessTaxonId), [guessTaxonId])
+  const [guessTaxon, setGuessTaxon] = useState<INat.TaxonDetails | undefined>(undefined)
+  useEffect(() => {
+    let aborted = false
+    guessTaxonP.then(t => {
+      if (!aborted) setGuessTaxon(t)
+    })
+    return () => {aborted = true}
+  }, [guessTaxonP])
 
   if (!guessTaxon) return "loading..."
+
+  function submit() {
+    guessTaxonP.then(t => step.submit(t))
+  }
 
   return <>
     <div className="TaxlePlaying">
@@ -88,7 +102,7 @@ function TaxlePlaying(props: { phase: PhaseReducer<PhasePlaying> }) {
       <hr />
 
       <button
-        onClick={() => step.submit(guessTaxon)}
+        onClick={submit}
       >
         Submit
       </button>
@@ -122,7 +136,7 @@ function TaxlePlaying(props: { phase: PhaseReducer<PhasePlaying> }) {
         }}
         onKeyDown={e => {
           if (e.key === "Enter" && (e.ctrlKey || e.shiftKey)) {
-            step.submit(guessTaxon)
+            submit()
             e.preventDefault()
             return false
           }
