@@ -1,7 +1,7 @@
 import './Game.css'
 import * as INat from '../api'
-import { Gamemode } from '../gamemode'
-import { Phase, PhaseLoading, PhasePlaying, PhaseReducer, PhaseResults } from '../phase'
+import { Gamemode, pickObservation } from '../gamemode'
+import { Phase, PhaseLoading, PhasePlaying, PhaseReducer, PhaseResults, phaseTrans } from '../phase'
 import { ShowObservation } from './ShowObservation'
 import { TaxonLabel } from './TaxonLabel'
 import { assertUnreachable, MyAsyncSelect, zip } from '../misc'
@@ -156,7 +156,7 @@ function TaxleResults(props: { phase: PhaseReducer<PhaseResults> }) {
   const [phase, step] = props.phase
 
   const observationUrl = `https://www.inaturalist.org/observations/${phase.obs.id}`
-  const score = phase.thisScore()
+  const score = phase.scores[phase.scores.length - 1]
 
   return <>
     <div className="TaxleResults">
@@ -203,11 +203,11 @@ function TaxleResults(props: { phase: PhaseReducer<PhaseResults> }) {
         <strong>Score: {score.score}</strong>
       </p>
       <pre>
-        {sessionSummary(phase.gm, phase.scoring)}
+        {sessionSummary(phase.gm, phase.scores)}
       </pre>
       <button
         className="reset"
-        onClick={() => navigator.clipboard.writeText(sessionSummary(phase.gm, phase.scoring))}
+        onClick={() => navigator.clipboard.writeText(sessionSummary(phase.gm, phase.scores))}
       >
         Copy
       </button>
@@ -216,11 +216,21 @@ function TaxleResults(props: { phase: PhaseReducer<PhaseResults> }) {
 }
 
 export function Taxle(props: { gamemode: Gamemode }) {
-  const [phase, setPhase] = useState<Phase>((): Phase => (
-    new PhaseLoading(PhasePlaying.create(props.gamemode).then(t => setPhase(t)))
-  ))
+  const [phase, setPhase] = useState<Phase>((): PhaseLoading => ({
+    type: "PhaseLoading",
+    p: (async () => {
+      const obs = await pickObservation(props.gamemode)
+      setPhase({
+        type: "PhasePlaying",
+        gm: props.gamemode,
+        obs,
+        correct: await INat.taxa_details.fetch(obs.taxon!.id),
+        scores: [],
+      } satisfies PhasePlaying)
+    })()
+  }))
 
-  if (phase instanceof PhaseLoading) {
+  if (phase.type === "PhaseLoading") {
     return "loading..."
   }
 
@@ -228,8 +238,8 @@ export function Taxle(props: { gamemode: Gamemode }) {
     {/* hoisted up to keep it the same between phases */}
     <ShowObservation observation={phase.obs} />
 
-    {phase instanceof PhasePlaying ? <TaxlePlaying phase={[phase, phase.buildTransitions(setPhase)]} />
-    : phase instanceof PhaseResults ? <TaxleResults phase={[phase, phase.buildTransitions(setPhase)]} />
+    { phase.type === "PhasePlaying" ? <TaxlePlaying phase={[phase, phaseTrans(phase, setPhase)]} />
+    : phase.type === "PhaseResults" ? <TaxleResults phase={[phase, phaseTrans(phase, setPhase)]} />
     : assertUnreachable(phase)}
   </>
 }

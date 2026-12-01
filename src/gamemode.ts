@@ -41,3 +41,23 @@ export function gamemodeToQueryParams(gm: Gamemode): URLSearchParams {
 
   return params
 }
+
+export async function pickObservation(gm: Gamemode): Promise<INat.Observation> {
+  const q: INat.ObservationSearchParams = {
+    quality_grade: ["research"],
+    place_id: gm.place ? [gm.place.id] : undefined,
+    taxon_id: [gm.rootTaxon.id],
+    order_by: "random",
+    photos: true,
+  }
+
+  const preSearch = await INat.observations_search.fetch({...q, per_page: 0})
+  const search = await INat.observations_search.fetch({
+    ...q,
+    per_page: 1,
+    page: Math.floor(Math.random() * Math.min(10_000, preSearch?._total_results ?? 1)),
+  })
+
+  if (search.length < 1) throw Error("No matching observations!")
+  return search[0]
+}

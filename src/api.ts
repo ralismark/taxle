@@ -198,7 +198,7 @@ export type ObservationSearchParams = {
   per_page?: number,
 }
 
-export const observation_search = new Api<ObservationSearchParams, Observation[] & {_total_results: number}>(
+export const observations_search = new Api<ObservationSearchParams, Observation[] & {_total_results: number}>(
   args => `/observations?` + urlParams({
     ...args,
     fields: "all",
