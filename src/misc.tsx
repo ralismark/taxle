@@ -4,6 +4,7 @@ export const MyAsyncSelect: AsyncSelect = (props) => {
   return <AsyncSelect
     closeMenuOnSelect={true}
     maxMenuHeight={1/0}
+    noOptionsMessage={q => q ? "Type to search" : "No options"}
     {...props}
     theme={(theme: any) => ((props.theme as any) ?? ((x: any) => x))({
       ...theme,
@@ -13,6 +14,7 @@ export const MyAsyncSelect: AsyncSelect = (props) => {
         primary: "var(--primary)", // menu selected
 
         neutral0: "var(--box-tint)", // background
+        neutral10: "var(--button-tint)", // multi-select pill
         neutral20: "var(--stroke)",
         neutral80: "var(--body-fg)", // normal text
       }

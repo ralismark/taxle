@@ -44,6 +44,10 @@ button, input[role=button] {
   cursor: pointer;
 }
 
+summary {
+  cursor: pointer;
+}
+
 /* ------------------------------------------------------- */
 
 .Body__GamemodeSelector {
@@ -55,9 +59,11 @@ button, input[role=button] {
     margin: 0.5em auto 0;
   }
 
-  display: flex;
-  flex-direction: column;
-  gap: 0.5em;
+  &, > details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+  }
 }
 
 header {

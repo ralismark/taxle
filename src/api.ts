@@ -186,13 +186,18 @@ export const taxa_iconic = new Api<{}, Taxon[]>(
 export type ObservationSearchParams = {
   q?: string,
   identified?: boolean,
+  identifications?: ("most_agree" | "some_agree" | "most_disagree")[],
   quality_grade?: ("casual" | "needs_id" | "research")[],
   obscuration?: ("obscured" | "private" | "none")[],
   place_id?: number[],
   taxon_id?: number[],
+  without_taxon_id?: number[],
   order?: "desc" | "asc",
   order_by?: "created_at" | "geo_score" | "id" | "observed_on" | "random" | "species_guess" | "updated_at" | "votes",
   photos?: boolean,
+
+  // Exclude observations that are casual for any reason other than being marked captive
+  not_casual_excluding_captive?: boolean,
 
   page?: number,
   per_page?: number,

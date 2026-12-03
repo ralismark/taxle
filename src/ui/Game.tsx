@@ -121,7 +121,6 @@ function TaxlePlaying(props: { phase: PhaseReducer<PhasePlaying> }) {
         }}
 
         placeholder="What is this?"
-        noOptionsMessage={q => q ? "No options" : "Type to search"}
         blurInputOnSelect={false}
         menuShouldScrollIntoView={false}
 
