@@ -1,11 +1,11 @@
 import * as INat from './api'
 
 export type Gamemode = {
-  captive: boolean
   place: INat.Place | null
   rootTaxon: INat.Taxon
 
   withoutTaxons: INat.Taxon[],
+  captive: boolean
 }
 export const DEFAULT_GAMEMODE: Gamemode = {
   captive: false,
@@ -75,17 +75,17 @@ export async function pickObservation(gm: Gamemode): Promise<INat.Observation> {
   const q: INat.ObservationSearchParams = {
     place_id: gm.place ? [gm.place.id] : undefined,
     taxon_id: [gm.rootTaxon.id],
+    identified: true,
+
     order_by: "random",
     without_taxon_id: gm.withoutTaxons.map(t => t.id),
     photos: true,
   }
   if (gm.captive) {
-    q.identified = true
     q.identifications = ["most_agree"]
     q.not_casual_excluding_captive = true
     q.quality_grade = ["casual", "research"]
   } else {
-    q.identified = true
     q.identifications = ["most_agree"]
     q.quality_grade = ["research"]
   }
@@ -99,4 +99,20 @@ export async function pickObservation(gm: Gamemode): Promise<INat.Observation> {
 
   if (search.length < 1) throw Error("No matching observations!")
   return search[0]
+}
+
+export const ADVANCED_GAMEMODE_OPTIONS: (keyof Gamemode)[] = [
+  "withoutTaxons",
+  "captive",
+]
+
+export function gamemodeUsesAdvancedOptions(gm: Gamemode): boolean {
+  for (const k of ADVANCED_GAMEMODE_OPTIONS) {
+    if (gm instanceof Array) {
+      if (gm.length !== (DEFAULT_GAMEMODE[k] as any[]).length) return true
+    } else {
+      if (gm[k] !== DEFAULT_GAMEMODE[k]) return true
+    }
+  }
+  return false
 }

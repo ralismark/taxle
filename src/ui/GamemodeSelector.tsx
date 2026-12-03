@@ -1,5 +1,6 @@
+import { useEffect, useRef, useState } from 'react';
 import * as INat from '../api'
-import { DEFAULT_GAMEMODE, Gamemode } from '../gamemode'
+import { ADVANCED_GAMEMODE_OPTIONS, DEFAULT_GAMEMODE, Gamemode, gamemodeUsesAdvancedOptions } from '../gamemode'
 import { MyAsyncSelect } from '../misc'
 import { TaxonLabel } from './TaxonLabel'
 
@@ -7,6 +8,16 @@ export function GamemodeSelector(props: {
   gamemode: Gamemode;
   setGamemode: (gm: Gamemode) => void;
 }) {
+
+  const [initiallyAdvanced, _] = useState(() => gamemodeUsesAdvancedOptions(props.gamemode))
+  const clearAdvanced = () => {
+    const gm: Gamemode = { ...props.gamemode }
+    for (const k of ADVANCED_GAMEMODE_OPTIONS) {
+      gm[k] = DEFAULT_GAMEMODE[k] as any
+    }
+    props.setGamemode(gm)
+  }
+
   return <>
     <label>
       in area
@@ -48,7 +59,13 @@ export function GamemodeSelector(props: {
         formatOptionLabel={taxon => <TaxonLabel taxon={taxon} />} />
     </label>
 
-    <details>
+    <details
+      open={initiallyAdvanced}
+      onToggle={e => {
+        // HACK e.target is of the wrong type
+        if (!(e.target as any).open) clearAdvanced()
+      }}
+    >
       <summary>Advanced options</summary>
 
       <label>

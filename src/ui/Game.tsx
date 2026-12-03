@@ -5,8 +5,10 @@ import { Phase, PhaseLoading, PhasePlaying, PhaseReducer, PhaseResults, phaseTra
 import { ShowObservation } from './ShowObservation'
 import { TaxonLabel } from './TaxonLabel'
 import { assertUnreachable, MyAsyncSelect, zip } from '../misc'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { sessionSummary } from '../scoring'
+import Select from 'react-select/base'
+import { SelectInstance } from 'react-select'
 
 function TaxonSelect(props: {
   rootTaxon: INat.Taxon,
@@ -127,7 +129,12 @@ function TaxlePlaying(props: { phase: PhaseReducer<PhasePlaying> }) {
         getOptionValue={t => t?.id.toString() ?? ""}
         formatOptionLabel={t => t && <TaxonLabel taxon={t} />}
 
-        autoFocus={true}
+        ref={ref => {
+          if (!ref) return
+          ref.inputRef?.focus({
+            preventScroll: true,
+          })
+        }}
         menuIsOpen={true}
         components={{
           IndicatorSeparator: () => null,
